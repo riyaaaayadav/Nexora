@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexora | Admin Orders</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4fb; margin: 0; padding: 30px; }
+    h1 { color: #5b45e0; }
+    .wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #eee; vertical-align: top; }
+    th { background: #5b45e0; color: #fff; }
+    #status { margin: 15px 0; }
+  </style>
+</head>
+<body>
+  <h1>Orders</h1>
+  <p><a href="frontend/index.html">← Back to Shop</a></p>
+  <p id="status">Loading orders...</p>
+
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Date</th>
+          <th>Customer</th>
+          <th>Contact</th>
+          <th>Address</th>
+          <th>Items</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="ordersBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const status = document.getElementById("status");
+    const body = document.getElementById("ordersBody");
+
+    // adds a table cell with plain text (safe, no HTML injection)
+    function addCell(row, text) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      row.appendChild(td);
+    }
+
+    async function loadOrders() {
+      try {
+        const response = await fetch("http://localhost:3000/api/orders");
+        const orders = await response.json();
+
+        if (orders.length === 0) {
+          status.textContent = "No orders yet.";
+          return;
+        }
+
+        status.textContent = orders.length + " order(s) found.";
+
+        orders.reverse().forEach((order) => {
+          const row = document.createElement("tr");
+          addCell(row, order.id);
+          addCell(row, new Date(order.createdAt).toLocaleString("en-IN"));
+          addCell(row, order.name);
+          addCell(row, order.email + " | " + order.phone);
+          addCell(row, order.address + ", " + order.city + " - " + order.pincode);
+          addCell(
+            row,
+            order.items.map((i) => i.name + " × " + (i.quantity || i.qty || 1)).join(", ")
+          );
+          addCell(row, "₹" + Number(order.total).toLocaleString("en-IN"));
+          body.appendChild(row);
+        });
+      } catch (error) {
+        status.textContent = "Could not load orders. Is the server running?";
+        console.error(error);
+      }
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>

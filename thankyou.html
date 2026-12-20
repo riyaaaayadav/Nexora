@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexora | Thank You</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4fb;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .thanks-box {
+      background: #fff;
+      padding: 40px;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .thanks-box h1 { color: #5b45e0; margin-bottom: 8px; }
+    .order-id { font-weight: bold; font-size: 18px; }
+    .items { text-align: left; margin: 20px 0; }
+    .btn {
+      display: inline-block;
+      background: #5b45e0;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="thanks-box">
+    <h1>Thank You!</h1>
+    <p id="thanksMessage">Loading your order...</p>
+    <p class="order-id" id="orderId"></p>
+    <div class="items" id="orderItems"></div>
+    <p><strong id="orderTotal"></strong></p>
+    <a class="btn" href="frontend/index.html">Continue Shopping</a>
+  </div>
+
+  <script>
+    const order = JSON.parse(localStorage.getItem("lastOrder"));
+
+    if (!order) {
+      document.getElementById("thanksMessage").textContent = "No recent order found.";
+    } else {
+      document.getElementById("thanksMessage").textContent =
+        "Your order has been placed, " + order.name + ".";
+      document.getElementById("orderId").textContent = "Order number: " + order.orderId;
+
+      document.getElementById("orderItems").innerHTML = order.items
+        .map((item) => "<p>" + item.name + " × " + item.quantity + "</p>")
+        .join("");
+
+      document.getElementById("orderTotal").textContent =
+        "Total: ₹" + order.total.toLocaleString("en-IN");
+    }
+  </script>
+</body>
+</html>
